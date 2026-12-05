@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico Casa Edificada</title>
+<meta name="description" content="Em 3 minutos, descubra qual parte da sua casa está pedindo mais cuidado agora, e receba um passo para começar hoje.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFFAF7;color:#2B2A24;font-family:'Lora',Georgia,serif;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:32px 20px 64px}
+.marca{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#8F3850;margin:0 0 28px}
+.barra{height:6px;background:#F3E6DA;border-radius:99px;overflow:hidden;margin:0 0 36px}
+.barra i{display:block;height:100%;width:0;background:#A8465F;border-radius:99px;transition:width .3s}
+h1{font-weight:500;font-size:40px;line-height:1.12;letter-spacing:-.01em;margin:0 0 20px;color:#6E2A3C}
+h1 em{color:#A8465F}
+h2{font-weight:500;font-size:28px;line-height:1.25;margin:0 0 28px}
+p{font-size:18px;line-height:1.65;margin:0 0 18px}
+.etiqueta{display:inline-block;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#5A6E4D;background:#DDE5D3;border-radius:99px;padding:6px 14px;margin:0 0 18px}
+.opcoes{display:flex;flex-direction:column;gap:12px}
+.op{display:block;width:100%;text-align:left;font-family:inherit;font-size:18px;line-height:1.4;color:#2B2A24;background:#FDF9EE;border:2px solid #F3E6DA;border-radius:16px;padding:16px 20px;cursor:pointer}
+.op:hover{border-color:#EBC3CB}
+.op.sel{border-color:#A8465F;background:#F9E1E5}
+.op input{margin-right:10px;accent-color:#A8465F}
+.btn{display:inline-block;font-family:inherit;background:#A8465F;color:#fff;text-decoration:none;font-weight:600;font-size:18px;padding:16px 32px;border-radius:999px;border:0;cursor:pointer}
+.btn:hover{background:#8F3850}
+.btn:disabled{background:#D9B3BD;cursor:not-allowed}
+.voltar{background:none;border:0;font-family:inherit;font-size:16px;color:#8F3850;cursor:pointer;padding:12px 0;margin-top:20px}
+.acoes{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:28px}
+label.campo{display:block;font-size:16px;color:#5A4A44;margin:0 0 6px}
+input.txt,textarea{width:100%;font-family:inherit;font-size:18px;padding:14px 16px;border:2px solid #F3E6DA;border-radius:14px;background:#fff;color:#2B2A24;margin:0 0 18px}
+input.txt:focus,textarea:focus{outline:none;border-color:#A8465F}
+.lgpd{display:flex;gap:12px;align-items:flex-start;background:#FDF9EE;border-radius:16px;padding:18px;font-size:15px;line-height:1.55;color:#5A4A44}
+.lgpd input{margin-top:4px;width:20px;height:20px;accent-color:#A8465F;flex:0 0 auto}
+.dica{font-size:14px;color:#8A7A74;margin:-8px 0 18px}
+.resultado{background:#FBF3DC;border-radius:24px;padding:32px 28px;margin:0 0 28px}
+.resultado h2{color:#8F3850;margin-bottom:16px}
+.passo{border-left:4px solid #F0C65A;padding:4px 0 4px 18px;margin:20px 0 0}
+.passo b{display:block;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#5A6E4D;margin-bottom:6px;font-weight:500}
+.niveis{display:flex;flex-direction:column;gap:10px;margin:0 0 28px}
+.nivel{display:flex;align-items:center;gap:12px;font-size:16px}
+.nivel span{flex:0 0 110px}
+.nivel .t{flex:1;height:10px;background:#F3E6DA;border-radius:99px;overflow:hidden}
+.nivel .t i{display:block;height:100%;background:#A8465F;border-radius:99px}
+.escondido{display:none}
+.rodape{font-size:13px;color:#8A7A74;text-align:center;margin-top:48px}
+@media (max-width:480px){h1{font-size:32px}h2{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="marca">Casa Edificada</p>
+  <div class="barra" id="barra"><i></i></div>
+  <div id="tela"></div>
+  <p class="rodape">Talita Tácita · Casa Edificada</p>
+</div>
+
+<script>
+// Endereço da planilha (Google Apps Script). Preencher depois de publicar o script.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxzj_zUUfXk7cj9_8nB3KVXAU3CFPPSFXkjD3pavvp90oWzDCA842FedB8usr18CoMMAA/exec';
+const PAGINA_VENDAS = 'https://talitatacita.github.io/casaedificada/';
+
+const NIVEIS = {
+  F: {nome: 'Fundamento', sub: 'a sua vida com Deus'},
+  E: {nome: 'Estrutura', sub: 'o seu coração de mãe'},
+  C: {nome: 'Cobertura', sub: 'rotina e vida prática'}
+};
+const FRASES = [
+  ['F', 'Eu tenho um momento meu com Deus na maior parte dos dias.'],
+  ['F', 'A Bíblia guia decisões práticas da minha casa, como corrigir e o que permitir.'],
+  ['F', 'Meus filhos me veem orar e falar de Deus no dia a dia, não só na igreja.'],
+  ['F', 'Quando o dia desanda, eu busco a Deus antes de explodir ou desistir.'],
+  ['E', 'Consigo corrigir meus filhos sem gritar.'],
+  ['E', 'Termino o dia em paz, sem culpa antes de dormir.'],
+  ['E', 'Eu e meu marido estamos alinhados na forma de criar os filhos.', true],
+  ['E', 'Quando erro com meus filhos, eu peço perdão a eles.'],
+  ['C', 'Nossa casa tem uma rotina simples, que se repete na maior parte dos dias.'],
+  ['C', 'Meus filhos passam a maior parte do dia longe das telas.'],
+  ['C', 'Lemos livros juntos quase todos os dias.'],
+  ['C', 'Meus filhos sabem quais são as regras e os limites da casa, e eu cumpro as consequências com calma.']
+];
+const RESPOSTAS = [['Quase nunca', 0], ['Às vezes', 1], ['Quase sempre', 2]];
+const DIFICULDADES = [
+  'Meu filho não larga a tela',
+  'Eu grito mais do que gostaria',
+  'Meus filhos não me obedecem',
+  'Não consigo manter uma rotina',
+  'Birras e choros que eu não sei acalmar',
+  'Me sinto cansada e culpada',
+  'Não consigo ter tempo com Deus',
+  'Eu e meu marido não concordamos na criação'
+];
+const TEMAS = [
+  'Desligar as telas',
+  'Uma rotina que funcione',
+  'Hábito de leitura',
+  'Regras e limites com amor',
+  'Lidar com a minha raiva e o meu cansaço',
+  'Alinhar com o meu marido',
+  'Fé e devocional em família'
+];
+const RESULTADOS = {
+  F: {titulo: 'A sua casa está pedindo alicerce.',
+      texto: 'Antes da rotina e das regras, vem o alicerce: o seu coração diante de Deus. Quando ele está firme, o resto da casa encontra onde se apoiar.',
+      passo: 'Separe 5 minutos só seus com Deus, antes de pegar o celular.'},
+  E: {titulo: 'O seu coração está pedindo cuidado.',
+      texto: 'Você já sabe o que quer para a sua casa, mas o cansaço, a culpa e as emoções estão pesando. Cuidar de você também é cuidar dos seus filhos.',
+      passo: 'Quando sentir que vai explodir, saia de cena por um minuto e respire antes de voltar.'},
+  C: {titulo: 'A sua rotina está pedindo cobertura.',
+      texto: 'A fé e o coração estão aí. O que falta é levar isso para a vida prática: rotina, telas, limites, leitura e brincadeira.',
+      passo: 'Escolha um momento do dia para tirar a tela e coloque um livro ou uma brincadeira no lugar.'},
+  OK: {titulo: 'A sua casa já tem bases firmes.',
+      texto: 'Que alegria! Você já vive muito do que acredita. Agora é cuidar dos detalhes para a casa continuar de pé.',
+      passo: 'Escolha uma frase em que você marcou "às vezes" e cuide dela esta semana.'}
+};
+
+const estado = {passo: 0, notas: {}, dificuldades: [], outra: '', tema: '', nome: '', email: '', whatsapp: ''};
+const TOTAL = 1 + FRASES.length + 3; // abertura, frases, dificuldade, tema, contato
+const tela = document.getElementById('tela');
+const barra = document.querySelector('#barra i');
+
+function esc(t){return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function progresso(){barra.style.width = Math.round(100 * estado.passo / TOTAL) + '%';}
+function topo(){window.scrollTo({top: 0, behavior: 'smooth'});}
+
+function render(){
+  progresso();
+  const p = estado.passo;
+  if (p === 0) return abertura();
+  if (p <= FRASES.length) return frase(p - 1);
+  if (p === FRASES.length + 1) return dificuldade();
+  if (p === FRASES.length + 2) return tema();
+  if (p === FRASES.length + 3) return contato();
+  return resultado();
+}
+
+function abertura(){
+  tela.innerHTML = `
+    <h1>Diagnóstico Casa Edificada: como está a sua <em>casa</em>?</h1>
+    <p>Em 3 minutos, descubra qual parte da sua casa está pedindo mais cuidado agora, e receba um passo para começar hoje.</p>
+    <p>São frases curtas sobre a sua vida com Deus, o seu coração de mãe e a rotina da sua casa. Responda com sinceridade: não existe resposta certa.</p>
+    <div class="acoes"><button class="btn" id="comecar">Começar o diagnóstico</button></div>`;
+  document.getElementById('comecar').onclick = () => {estado.passo = 1; render(); topo();};
+}
+
+function frase(i){
+  const [nivel, texto, temNA] = FRASES[i];
+  const ops = RESPOSTAS.map(([r, v]) => `<button class="op${estado.notas[i] === v ? ' sel' : ''}" data-v="${v}">${r}</button>`).join('')
+    + (temNA ? `<button class="op${estado.notas[i] === 'na' ? ' sel' : ''}" data-v="na">Não se aplica</button>` : '');
+  tela.innerHTML = `
+    <span class="etiqueta">${NIVEIS[nivel].nome} · ${NIVEIS[nivel].sub}</span>
+    <p style="font-size:15px;color:#8A7A74;margin:0 0 10px">Frase ${i + 1} de ${FRASES.length}</p>
+    <h2>${texto}</h2>
+    <div class="opcoes">${ops}</div>
+    <button class="voltar" id="voltar">← Voltar</button>`;
+  tela.querySelectorAll('.op').forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    estado.notas[i] = v === 'na' ? 'na' : Number(v);
+    estado.passo++; render(); topo();
+  });
+  document.getElementById('voltar').onclick = () => {estado.passo--; render(); topo();};
+}
+
+function dificuldade(){
+  const ops = DIFICULDADES.map(d => `<label class="op${estado.dificuldades.includes(d) ? ' sel' : ''}"><input type="checkbox" value="${esc(d)}" ${estado.dificuldades.includes(d) ? 'checked' : ''}>${d}</label>`).join('');
+  tela.innerHTML = `
+    <h2>Qual é a maior dificuldade na sua casa hoje?</h2>
+    <p class="dica">Pode marcar até 2.</p>
+    <div class="opcoes">${ops}
+      <label class="campo" style="margin-top:8px">Outra (escreva, se quiser):</label>
+      <input class="txt" id="outra" value="${esc(estado.outra)}" maxlength="300">
+    </div>
+    <div class="acoes"><button class="btn" id="seguir">Continuar</button></div>
+    <button class="voltar" id="voltar">← Voltar</button>`;
+  const caixas = tela.querySelectorAll('input[type=checkbox]');
+  const seguir = document.getElementById('seguir');
+  const outra = document.getElementById('outra');
+  function atualiza(){
+    estado.dificuldades = [...caixas].filter(c => c.checked).map(c => c.value);
+    caixas.forEach(c => {c.parentElement.classList.toggle('sel', c.checked); c.disabled = !c.checked && estado.dificuldades.length >= 2;});
+    estado.outra = outra.value.trim();
+    seguir.disabled = !estado.dificuldades.length && !estado.outra;
+  }
+  caixas.forEach(c => c.onchange = atualiza);
+  outra.oninput = atualiza;
+  atualiza();
+  seguir.onclick = () => {estado.passo++; render(); topo();};
+  document.getElementById('voltar').onclick = () => {estado.passo--; render(); topo();};
+}
+
+function tema(){
+  const ops = TEMAS.map(t => `<button class="op${estado.tema === t ? ' sel' : ''}" data-t="${esc(t)}">${t}</button>`).join('');
+  tela.innerHTML = `
+    <h2>Se você pudesse aprender sobre um tema agora, qual seria?</h2>
+    <div class="opcoes">${ops}</div>
+    <button class="voltar" id="voltar">← Voltar</button>`;
+  tela.querySelectorAll('.op').forEach(b => b.onclick = () => {estado.tema = b.dataset.t; estado.passo++; render(); topo();});
+  document.getElementById('voltar').onclick = () => {estado.passo--; render(); topo();};
+}
+
+function contato(){
+  tela.innerHTML = `
+    <h2>Para onde enviamos o seu resultado?</h2>
+    <label class="campo" for="nome">Seu nome</label>
+    <input class="txt" id="nome" autocomplete="given-name" value="${esc(estado.nome)}" maxlength="120">
+    <label class="campo" for="email">Seu e-mail</label>
+    <input class="txt" id="email" type="email" autocomplete="email" value="${esc(estado.email)}" maxlength="160">
+    <label class="campo" for="whats">Seu WhatsApp, com DDD</label>
+    <input class="txt" id="whats" type="tel" autocomplete="tel" value="${esc(estado.whatsapp)}" maxlength="30">
+    <label class="lgpd"><input type="checkbox" id="aceite">
+      <span>Concordo que Talita Tácita (Casa Edificada) use meu nome, e-mail, WhatsApp e respostas para me enviar o resultado, conteúdos e ofertas da Casa Edificada, e para melhorar seus conteúdos e produtos. Meus dados não serão vendidos nem compartilhados com terceiros. Dúvidas sobre os meus dados: <a href="mailto:talitatacita@icloud.com" style="color:#8F3850">talitatacita@icloud.com</a>.</span>
+    </label>
+    <div class="acoes"><button class="btn" id="ver" disabled>Ver meu resultado</button></div>
+    <button class="voltar" id="voltar">← Voltar</button>`;
+  const nome = document.getElementById('nome'), email = document.getElementById('email'),
+        whats = document.getElementById('whats'), aceite = document.getElementById('aceite'),
+        ver = document.getElementById('ver');
+  function valida(){
+    estado.nome = nome.value.trim(); estado.email = email.value.trim(); estado.whatsapp = whats.value.trim();
+    const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(estado.email);
+    const okWhats = estado.whatsapp.replace(/\D/g, '').length >= 10;
+    ver.disabled = !(estado.nome && okEmail && okWhats && aceite.checked);
+  }
+  [nome, email, whats].forEach(c => c.oninput = valida);
+  aceite.onchange = valida;
+  valida();
+  ver.onclick = () => {enviar(); estado.passo++; render(); topo();};
+  document.getElementById('voltar').onclick = () => {estado.passo--; render(); topo();};
+}
+
+function medias(){
+  const soma = {F: [0, 0], E: [0, 0], C: [0, 0]};
+  FRASES.forEach(([n], i) => {const v = estado.notas[i]; if (typeof v === 'number') {soma[n][0] += v; soma[n][1] += 2;}});
+  const m = {};
+  for (const n in soma) m[n] = soma[n][1] ? soma[n][0] / soma[n][1] : 1;
+  return m;
+}
+function nivelResultado(m){
+  const ordem = ['F', 'E', 'C'];
+  let menor = ordem[0];
+  ordem.forEach(n => {if (m[n] < m[menor]) menor = n;});
+  return m[menor] >= 0.75 ? 'OK' : menor;
+}
+
+function enviar(){
+  if (!ENDPOINT) return;
+  const m = medias();
+  const dados = new URLSearchParams({
+    nome: estado.nome, email: estado.email, whatsapp: estado.whatsapp,
+    resultado: NIVEIS[nivelResultado(m)] ? NIVEIS[nivelResultado(m)].nome : 'Bases firmes',
+    fundamento: Math.round(m.F * 100) + '%', estrutura: Math.round(m.E * 100) + '%', cobertura: Math.round(m.C * 100) + '%',
+    dificuldades: estado.dificuldades.join('; '), outra: estado.outra, tema: estado.tema,
+    respostas: FRASES.map((f, i) => estado.notas[i]).join(','),
+    aceite_lgpd: 'sim', pagina: location.href
+  });
+  try { fetch(ENDPOINT, {method: 'POST', mode: 'no-cors', body: dados}); } catch (e) {}
+}
+
+function resultado(){
+  barra.style.width = '100%';
+  const m = medias();
+  const n = nivelResultado(m);
+  const r = RESULTADOS[n];
+  const primeiro = estado.nome.split(' ')[0];
+  const linhas = ['F', 'E', 'C'].map(k => `<div class="nivel"><span>${NIVEIS[k].nome}</span><div class="t"><i style="width:${Math.max(6, Math.round(m[k] * 100))}%"></i></div></div>`).join('');
+  tela.innerHTML = `
+    <div class="resultado">
+      <p style="font-size:16px;color:#8A7A74;margin:0 0 10px">${esc(primeiro)}, este é o seu resultado</p>
+      <h2>${r.titulo}</h2>
+      <p style="margin:0">${r.texto}</p>
+      <div class="passo"><b>Seu passo para hoje</b>${r.passo}</div>
+    </div>
+    <p style="font-size:16px;color:#5A4A44;margin:0 0 12px">Como está cada parte da sua casa:</p>
+    <div class="niveis">${linhas}</div>
+    <p>Se você quer construir isso com acompanhamento, conheça a mentoria Casa Edificada.</p>
+    <div class="acoes"><a class="btn" href="${PAGINA_VENDAS}">Conhecer a mentoria</a></div>`;
+}
+
+render();
+</script>
+</body>
+</html>
