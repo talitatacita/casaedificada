@@ -44,6 +44,8 @@ body{margin:0;background:#FFFAF7;color:#2B2A24;font-family:'Merriweather',Georgi
 .btn.amazon:hover{background:#8F3850}
 .btn.ml{background:#F9E1E5;color:#8F3850}
 .btn.ml:hover{background:#F3D3DA}
+.btn.shopee{background:#FBF3DC;color:#8F3850;box-shadow:inset 0 0 0 1px #E6CF95}
+.btn.shopee:hover{background:#F6EACB}
 .vazio{text-align:center;color:#8A7A74;font-size:15px;margin:28px 0}
 .rodape{font-size:13px;line-height:1.6;color:#8A7A74;text-align:center;margin:34px auto 0;max-width:460px;text-wrap:balance}
 .voltar{display:block;text-align:center;margin-top:18px;color:#8F3850;font-size:15px}
@@ -92,7 +94,7 @@ function botao(url, classe, rotulo){
 function semAcento(s){ return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
 function cartao(p){
-  var amazon = link(p.link_amazon), ml = link(p.link_mercadolivre);
+  var amazon = link(p.link_amazon), ml = link(p.link_mercadolivre), shopee = link(p.link_shopee);
   var foto = p.foto
     ? '<img src="' + txt(p.foto) + '" alt="' + txt(p.nome) + '" loading="lazy">'
     : icone(p.secao);
@@ -102,6 +104,7 @@ function cartao(p){
     '<div class="botoes">' +
       (amazon ? botao(amazon, "amazon", "Amazon") : "") +
       (ml ? botao(ml, "ml", "Mercado Livre") : "") +
+      (shopee ? botao(shopee, "shopee", "Shopee") : "") +
     '</div></article>';
 }
 
@@ -125,7 +128,7 @@ fetch("produtos.json", { cache: "no-cache" })
   .then(function(r){ return r.json(); })
   .then(function(produtos){
     // Só aparecem produtos com pelo menos um link
-    var visiveis = produtos.filter(function(p){ return link(p.link_amazon) || link(p.link_mercadolivre); });
+    var visiveis = produtos.filter(function(p){ return link(p.link_amazon) || link(p.link_mercadolivre) || link(p.link_shopee); });
     var menu = "", html = "";
     SECOES.forEach(function(secao){
       var itens = visiveis.filter(function(p){ return p.secao === secao; });
