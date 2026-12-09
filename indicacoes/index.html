@@ -62,7 +62,14 @@ body{margin:0;background:#FFFAF7;color:#2B2A24;font-family:'Lora',Georgia,serif}
 <script>
 // Ordem fixa das seções
 var SECOES = ["Livros Infantis", "Livros Adultos", "Brinquedos", "Materiais", "Rotina e Lar"];
-var ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>';
+var ICONES = {
+  "Livros Infantis": '<path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/>',
+  "Livros Adultos": '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/><path d="M10 4v6l2-1.5 2 1.5V4"/>',
+  "Brinquedos": '<rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/><rect x="8" y="5" width="8" height="8" rx="1"/>',
+  "Materiais": '<path d="M16.5 3.5l4 4L9 19l-5 1 1-5z"/><path d="M14 6l4 4"/>',
+  "Rotina e Lar": '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>'
+};
+function icone(secao){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONES[secao] || ICONES["Rotina e Lar"]) + '</svg>'; }
 
 function txt(s){ var d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; }
 function link(u){ return /^https:\/\//.test(u || "") ? u : ""; }
@@ -76,9 +83,9 @@ function cartao(p){
   var amazon = link(p.link_amazon), ml = link(p.link_mercadolivre);
   var foto = p.foto
     ? '<img class="img" src="' + txt(p.foto) + '" alt="' + txt(p.nome) + '" loading="lazy">'
-    : '<div class="img">' + ICONE + '</div>';
+    : '<div class="img">' + icone(p.secao) + '</div>';
   return '<article class="card"><div class="linha">' + foto +
-    '<div><h3 class="prod">' + txt(p.nome) + '</h3>' + (p.frase ? '<p class="frase">' + txt(p.frase) + '</p>' : '') + '</div></div>' +
+    '<div><h3 class="prod">' + txt(p.nome).replace(/(\S+-\S+)/g, '<span style="white-space:nowrap">$1</span>') + '</h3>' + (p.frase ? '<p class="frase">' + txt(p.frase) + '</p>' : '') + '</div></div>' +
     '<div class="botoes">' +
       (amazon ? botao(amazon, "amazon", "Ver na Amazon") : "") +
       (ml ? botao(ml, "ml", "Ver no Mercado Livre") : "") +
