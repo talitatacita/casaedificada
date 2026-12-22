@@ -142,6 +142,9 @@ fetch("produtos.json", { cache: "no-cache" })
     document.getElementById("lista").innerHTML = (html || '<p class="vazio">As indicações estão sendo atualizadas.</p>') +
       '<p class="vazio" id="nada" style="display:none">Nenhum produto com esse nome. Tente outra palavra.</p>';
     document.getElementById("busca").addEventListener("input", filtrar);
+    // Link direto para um produto: indicacoes/?busca=dover
+    var inicial = new URLSearchParams(location.search).get("busca");
+    if (inicial) { document.getElementById("busca").value = inicial; filtrar(); }
   })
   .catch(function(){
     document.getElementById("lista").innerHTML = '<p class="vazio">Não foi possível carregar as indicações agora. Tente atualizar a página.</p>';
