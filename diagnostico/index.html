@@ -83,12 +83,12 @@ const FRASES = [
 ];
 const RESPOSTAS = [['Quase nunca', 0], ['Às vezes', 1], ['Quase sempre', 2]];
 const DIFICULDADES = [
-  'Meu filho não larga a tela',
+  'Meu filho é viciado em tela e surta quando eu desligo',
   'Eu grito mais do que gostaria',
   'Meus filhos não me obedecem',
   'Não consigo manter uma rotina',
   'Birras e choros que eu não sei acalmar',
-  'Me sinto cansada e culpada',
+  'Me sinto uma péssima mãe no fim do dia',
   'Não consigo ter tempo com Deus',
   'Eu e meu marido não concordamos na criação'
 ];
@@ -116,8 +116,10 @@ const RESULTADOS = {
       passo: 'Escolha uma frase em que você marcou "às vezes" e cuide dela esta semana.'}
 };
 
-const estado = {passo: 0, notas: {}, dificuldades: [], outra: '', tema: '', nome: '', email: '', whatsapp: ''};
-const TOTAL = 1 + FRASES.length + 3; // abertura, frases, dificuldade, tema, contato
+const IDADES = ['0 a 2 anos', '3 a 5 anos', '6 a 10 anos', 'Mais de 10 anos'];
+
+const estado = {passo: 0, notas: {}, idades: [], dificuldades: [], outra: '', tema: '', nome: '', email: '', whatsapp: ''};
+const TOTAL = 1 + FRASES.length + 4; // abertura, frases, idades, dificuldade, tema, contato
 const tela = document.getElementById('tela');
 const barra = document.querySelector('#barra i');
 
@@ -130,15 +132,17 @@ function render(){
   const p = estado.passo;
   if (p === 0) return abertura();
   if (p <= FRASES.length) return frase(p - 1);
-  if (p === FRASES.length + 1) return dificuldade();
-  if (p === FRASES.length + 2) return tema();
-  if (p === FRASES.length + 3) return contato();
+  if (p === FRASES.length + 1) return idades();
+  if (p === FRASES.length + 2) return dificuldade();
+  if (p === FRASES.length + 3) return tema();
+  if (p === FRASES.length + 4) return contato();
   return resultado();
 }
 
 function abertura(){
   tela.innerHTML = `
     <h1>Diagnóstico Casa Edificada: como está a sua <em>casa</em>?</h1>
+    <p><em>“Que tipo de cristã eu sou, se em casa eu sou assim?”</em> Se você já pensou isso, este diagnóstico é para você.</p>
     <p>Em 3 minutos, descubra qual parte da sua casa está pedindo mais cuidado agora, e receba um passo para começar hoje.</p>
     <p>São frases curtas sobre a sua vida com Deus, o seu coração de mãe e a rotina da sua casa. Responda com sinceridade: não existe resposta certa.</p>
     <div class="acoes"><button class="btn" id="comecar">Começar o diagnóstico</button></div>`;
@@ -160,6 +164,27 @@ function frase(i){
     estado.notas[i] = v === 'na' ? 'na' : Number(v);
     estado.passo++; render(); topo();
   });
+  document.getElementById('voltar').onclick = () => {estado.passo--; render(); topo();};
+}
+
+function idades(){
+  const ops = IDADES.map(d => `<label class="op${estado.idades.includes(d) ? ' sel' : ''}"><input type="checkbox" value="${esc(d)}" ${estado.idades.includes(d) ? 'checked' : ''}>${d}</label>`).join('');
+  tela.innerHTML = `
+    <h2>Quantos anos têm os seus filhos?</h2>
+    <p class="dica">Pode marcar mais de uma opção.</p>
+    <div class="opcoes">${ops}</div>
+    <div class="acoes"><button class="btn" id="seguir">Continuar</button></div>
+    <button class="voltar" id="voltar">← Voltar</button>`;
+  const caixas = tela.querySelectorAll('input[type=checkbox]');
+  const seguir = document.getElementById('seguir');
+  function atualiza(){
+    estado.idades = [...caixas].filter(c => c.checked).map(c => c.value);
+    caixas.forEach(c => c.parentElement.classList.toggle('sel', c.checked));
+    seguir.disabled = !estado.idades.length;
+  }
+  caixas.forEach(c => c.onchange = atualiza);
+  atualiza();
+  seguir.onclick = () => {estado.passo++; render(); topo();};
   document.getElementById('voltar').onclick = () => {estado.passo--; render(); topo();};
 }
 
@@ -251,6 +276,7 @@ function enviar(){
     nome: estado.nome, email: estado.email, whatsapp: estado.whatsapp,
     resultado: NIVEIS[nivelResultado(m)] ? NIVEIS[nivelResultado(m)].nome : 'Bases firmes',
     fundamento: Math.round(m.F * 100) + '%', estrutura: Math.round(m.E * 100) + '%', cobertura: Math.round(m.C * 100) + '%',
+    idades: estado.idades.join('; '),
     dificuldades: estado.dificuldades.join('; '), outra: estado.outra, tema: estado.tema,
     respostas: FRASES.map((f, i) => estado.notas[i]).join(','),
     aceite_lgpd: 'sim', pagina: location.href
@@ -274,6 +300,7 @@ function resultado(){
     </div>
     <p style="font-size:16px;color:#5A4A44;margin:0 0 12px">Como está cada parte da sua casa:</p>
     <div class="niveis">${linhas}</div>
+    <p>Se quiser conversar sobre o seu resultado, me manda <b>CASA</b> no direct do Instagram <a href="https://www.instagram.com/talitatacita/" style="color:#8F3850">@talitatacita</a>.</p>
     <p>Se você quer construir isso com acompanhamento, conheça a mentoria Casa Edificada.</p>
     <div class="acoes"><a class="btn" href="${PAGINA_VENDAS}">Conhecer a mentoria</a></div>`;
 }
